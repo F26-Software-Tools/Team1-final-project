@@ -1,24 +1,29 @@
 ---
-title: "Course Project"
-format: html
+title: "Massachusetts Housing Preservation Analysis"
+format: pdf
 editor: visual
 ---
 
-## Libraries
+## Load Packages and Create Project Folders
 
 ```{r}
 #| warning: false
 
 library(ggplot2)
 library(tidycensus)
+library(sf)
+library(tigris)
 
-# API key
-# tidycensus::census_api_key("a23be3a653f43d405af3dc81b8ab78acf93b6972", install = TRUE)
+dir.create("data", showWarnings = FALSE)
+dir.create("output", showWarnings = FALSE)
+dir.create("figures", showWarnings = FALSE)
 ```
 
-## Getting the U.S. Census Bureau’s American Community Survey Data
+## Get ACS Data and Calculate Rent Burden
 
 ```{r}
+#| message: false
+
 acs <- get_acs(
   geography = "tract",
   state = "MA",
@@ -46,13 +51,10 @@ burdened <- acs$rent_30_to_34E + acs$rent_35_to_39E +
 known <- acs$rent_burden_totalE - acs$burden_unknownE
 acs$pct_rent_burdened <- ifelse(known > 0, 100 * burdened / known, NA_real_)
 
-dir.create("data", showWarnings = FALSE)
 write.csv(acs, "data/acs_ma_tracts_2024.csv", row.names = FALSE)
-
-head(acs[c("GEOID", "renter_householdsE", "pct_rent_burdened")])
 ```
 
-## Getting the U.S. Department of Housing and Urban Development Data
+## Select Massachusetts HUD Properties
 
 ```{r}
 # Read Massachusetts HUD data as text to preserve geographic IDs.
@@ -64,25 +66,28 @@ hud_ma <- subset(
   PROJ_ST == "MA" & YR_PIS %in% as.character(1997:2001)
 )
 
-nrow(hud_ma)
-table(hud_ma$YR_PIS)
+year_counts <- as.data.frame(table(hud_ma$YR_PIS), stringsAsFactors = FALSE)
+names(year_counts) <- c("Year placed in service", "HUD records")
 
-# Find the tract-related columns available in this download.
-grep("TRACT|GEOID", names(hud), value = TRUE, ignore.case = TRUE)
+year_counts <- rbind(year_counts, list("Total", nrow(hud_ma)))
+knitr::kable(year_counts)
 ```
 
+## Match HUD Properties to Census Tracts
+
 ```{r}
-library(sf)
-library(tigris)
+#| echo: true
+#| output: false
 
 # Keep records with usable coordinates and HUD's recommended quality codes.
 hud_ma$LAT <- as.numeric(hud_ma$LAT)
 hud_ma$LON <- as.numeric(hud_ma$LON)
 
-hud_located <- subset(
+usable <- with(
   hud_ma,
   LVL2KX %in% c("R", "4") & is.finite(LAT) & is.finite(LON)
 )
+hud_located <- hud_ma[usable, ]
 
 # Convert property coordinates to points and load 2024 tract boundaries.
 properties <- st_as_sf(hud_located, coords = c("LON", "LAT"), crs = 4326)
@@ -97,15 +102,17 @@ hud_located$GEOID <- NA_character_
 hud_located$GEOID[one_match] <- ma_tracts$GEOID[
   unlist(matches[one_match], use.names = FALSE)
 ]
+```
 
+```{r}
 c(
   total_records = nrow(hud_ma),
   usable_coordinates = nrow(hud_located),
   matched_to_one_tract = sum(one_match)
 )
-
-head(hud_located[c("HUD_ID", "YR_PIS", "LI_UNITS", "GEOID")])
 ```
+
+## Check Matched HUD Records for Unit Count Errors and Duplicates
 
 ```{r}
 # Keep the HUD records that matched a Census tract.
@@ -127,17 +134,10 @@ address_key <- paste(city, address)
 repeat_address <- !is.na(address) & nzchar(address) &
   (duplicated(address_key) | duplicated(address_key, fromLast = TRUE))
 
-hud_matched[repeat_address,
-            c("HUD_ID", "PROJECT", "PROJ_ADD", "PROJ_CTY", "YR_PIS", "LI_UNITS")]
+cat("Records sharing the same street address and city:", sum(repeat_address))
 ```
 
-```{r}
-hud_matched[is.na(hud_matched$low_income_units),
-            c("HUD_ID", "PROJECT", "PROJ_CTY", "GEOID", "LI_UNITS")]
-
-hud_matched[repeat_address,
-            c("HUD_ID", "PROJECT", "PROJ_ADD", "PROJ_CTY", "YR_PIS", "LI_UNITS")]
-```
+## Summarize HUD Records and Low-Income Units by Census Tract
 
 ```{r}
 # Count HUD records and add up reported units by tract.
@@ -159,25 +159,20 @@ hud_by_tract <- aggregate(
 all_counts_missing <- hud_by_tract$missing_unit_counts == hud_by_tract$hud_records
 hud_by_tract$reported_low_income_units[all_counts_missing] <- NA_real_
 
-nrow(hud_by_tract)
-hud_by_tract[hud_by_tract$GEOID == "25027757500", ]
-sum(repeat_address)
+cat("Tracts with a reported unit total:", sum(!all_counts_missing), "\n")
+cat("Tracts missing a unit total:", sum(all_counts_missing), "\n")
 ```
 
-```{r}
-# Read the Census file and keep the tract ID as text.
-acs_tracts <- read.csv(
-  "data/acs_ma_tracts_2024.csv",
-  colClasses = c(GEOID = "character")
-)
+## Merge HUD and ACS Data by Census Tract
 
+```{r}
 # Check that the Census file has one row per tract.
-stopifnot(anyDuplicated(acs_tracts$GEOID) == 0)
+stopifnot(anyDuplicated(acs$GEOID) == 0)
 
 # Keep all HUD tracts and attach the Census data.
 housing_tracts <- merge(
   hud_by_tract,
-  acs_tracts,
+  acs,
   by = "GEOID",
   all.x = TRUE
 )
@@ -190,18 +185,13 @@ write.csv(
 )
 
 # Check how many HUD tracts matched a Census row.
-matched <- housing_tracts$GEOID %in% acs_tracts$GEOID
+matched <- housing_tracts$GEOID %in% acs$GEOID
 
-c(
-  hud_tracts = nrow(housing_tracts),
-  matched_to_acs = sum(matched),
-  unmatched_to_acs = sum(!matched)
-)
-
-head(housing_tracts[c(
-  "GEOID", "reported_low_income_units", "pct_rent_burdened"
-)])
+cat(sprintf("%d of %d HUD tracts matched the ACS data.",
+            sum(matched), nrow(housing_tracts)))
 ```
+
+## Prepare Tracts for Comparison
 
 ```{r}
 # Keep tracts with values for both measures.
@@ -209,32 +199,566 @@ plot_data <- housing_tracts[complete.cases(
   housing_tracts[c("pct_rent_burdened", "reported_low_income_units")]
 ), ]
 
-ggplot(plot_data, aes(
-  x = pct_rent_burdened,
-  y = reported_low_income_units
-)) +
-  geom_point(color = "steelblue", alpha = 0.7, size = 2) +
-  labs(
-    title = "Rent burden and low-income units approaching Year 30",
-    subtitle = "Each point is a Massachusetts census tract",
-    x = "Renters spending at least 30% of income on housing (%)",
-    y = "Reported low-income units reaching Year 30, 2027–2031",
-    caption = "Sources: HUD LIHTC property data and 2020–2024 ACS estimates"
-  ) +
-  theme_minimal()
-
 # Check how many merged tracts are shown in the plot.
 c(plotted = nrow(plot_data), omitted = nrow(housing_tracts) - nrow(plot_data))
-```
 
-```{r}
 tract_details <- plot_data[c(
   "GEOID", "NAME", "reported_low_income_units", "pct_rent_burdened"
 )]
 
 tract_details$pct_rent_burdened <- round(tract_details$pct_rent_burdened, 1)
 
-head(tract_details[order(-tract_details$reported_low_income_units), ], 6)
+# Show the six tracts with the most reported low-income units.
+top_six <- head(
+  tract_details[order(-tract_details$reported_low_income_units), ],
+  6
+)
 
-c(plotted = nrow(plot_data), omitted = nrow(housing_tracts) - nrow(plot_data))
+knitr::kable(
+  top_six[c("GEOID", "reported_low_income_units", "pct_rent_burdened")],
+  col.names = c("Tract ID", "Low-income units", "Rent-burdened renters (%)"),
+  row.names = FALSE,
+  caption = "Six census tracts with the most reported low-income units"
+)
 ```
+
+## Select and Save Priority Tracts
+
+```{r}
+# Calculate the two selection thresholds.
+burden_cutoff <- median(
+  acs$pct_rent_burdened,
+  na.rm = TRUE
+)
+
+units_cutoff <- quantile(
+  housing_tracts$reported_low_income_units,
+  probs = 0.75,
+  na.rm = TRUE,
+  names = FALSE
+)
+
+# Select tracts meeting both thresholds.
+priority_tracts <- subset(
+  plot_data,
+  reported_low_income_units >= units_cutoff &
+    pct_rent_burdened >= burden_cutoff
+)
+
+priority_tracts <- priority_tracts[
+  order(-priority_tracts$reported_low_income_units),
+]
+
+# Display the results.
+priority_units <- sum(priority_tracts$reported_low_income_units)
+total_units <- sum(housing_tracts$reported_low_income_units, na.rm = TRUE)
+
+priority_summary <- data.frame(
+  Measure = c("Rent burden cutoff (%)",
+              "Low-income unit cutoff",
+              "Tracts selected",
+              "Reported units in selected tracts",
+              "Share of all matched units (%)"),
+  Value = c(round(burden_cutoff, 1),
+            units_cutoff,
+            nrow(priority_tracts),
+            priority_units,
+            round(100 * priority_units / total_units, 1))
+)
+
+knitr::kable(priority_summary, caption = "Priority tract selection summary")
+# Display the selected tracts and their two selection measures.
+priority_table <- priority_tracts[c(
+  "GEOID",
+  "NAME",
+  "reported_low_income_units",
+  "pct_rent_burdened"
+)]
+
+priority_table$pct_rent_burdened <- round(
+  priority_table$pct_rent_burdened,
+  1
+)
+
+knitr::kable(
+  priority_table[c("GEOID", "reported_low_income_units", "pct_rent_burdened")],
+  col.names = c("Tract ID", "Low-income units", "Rent burden (%)"),
+  row.names = FALSE,
+  caption = "Census tracts that meet both review thresholds"
+)
+
+write.csv(
+  priority_tracts,
+  "output/priority_tracts.csv",
+  row.names = FALSE
+)
+```
+
+## Check the Low-Income Unit Total for Tract 25025080401
+
+```{r}
+# Inspect the HUD records behind this tract's unit total.
+tract_check <- subset(
+  hud_matched,
+  GEOID == "25025080401",
+  select = c(
+    HUD_ID, PROJECT, PROJ_ADD, YR_PIS, low_income_units
+  )
+)
+
+knitr::kable(
+  tract_check[c("PROJECT", "low_income_units")],
+  col.names = c("Property", "Low-income units"),
+  row.names = FALSE,
+  caption = "Properties in census tract 25025080401"
+)
+
+cat("Total reported low-income units:", sum(tract_check$low_income_units, na.rm = TRUE))
+```
+
+## Rank Tracts and Compare the Two Rankings
+
+```{r}
+# Keep tracts with known unit counts and a positive renter household count.
+ranking_data <- subset(
+  housing_tracts,
+  !is.na(reported_low_income_units) &
+    !is.na(renter_householdsE) &
+    renter_householdsE > 0
+)
+
+ranking_data$units_per_100_renters <-
+  100 * ranking_data$reported_low_income_units /
+  ranking_data$renter_householdsE
+
+# Rank both measures from highest to lowest.
+# Give tied values the same rank.
+ranking_data$rank_total <- rank(
+  -ranking_data$reported_low_income_units,
+  ties.method = "min"
+)
+
+ranking_data$rank_per_100 <- rank(
+  -ranking_data$units_per_100_renters,
+  ties.method = "min"
+)
+
+# Show the top 10 by units per 100 renter households.
+ranking_table <- ranking_data[
+  order(ranking_data$rank_per_100),
+  c(
+    "GEOID", "NAME", "reported_low_income_units",
+    "renter_householdsE", "units_per_100_renters",
+    "rank_total", "rank_per_100"
+  )
+]
+
+ranking_table$units_per_100_renters <- round(
+  ranking_table$units_per_100_renters, 1
+)
+
+knitr::kable(
+  head(ranking_table[c("GEOID", "units_per_100_renters",
+                       "rank_total", "rank_per_100")], 10),
+  col.names = c("Tract ID", "Units per 100 renter households",
+                "Rank by total units", "Rank per 100"),
+  row.names = FALSE,
+  caption = "Top 10 tracts by low-income units per 100 renter households"
+)
+
+rank_correlation <- cor(
+  ranking_data$reported_low_income_units,
+  ranking_data$units_per_100_renters,
+  method = "spearman"
+)
+
+cat(sprintf("Spearman rank correlation: %.2f\n", rank_correlation))
+
+write.csv(
+  ranking_data,
+  "output/tract_rankings.csv",
+  row.names = FALSE
+)
+```
+
+## Measure the Correlation Between Low-Income Unit Counts and Rent Burden
+
+```{r}
+# Pearson correlation between unit counts and renter cost burden.
+burden_correlation <- cor(
+  housing_tracts$reported_low_income_units,
+  housing_tracts$pct_rent_burdened,
+  use = "complete.obs",
+  method = "pearson"
+)
+
+cat(sprintf("Pearson correlation between unit counts and rent burden: %.2f\n",
+            burden_correlation))
+```
+
+## Calculate and Save Summary Statistics for Tract Housing Measures
+
+```{r}
+# Gather the five measures used in the summary table.
+summary_measures <- list(
+  reported_low_income_units = housing_tracts$reported_low_income_units,
+  units_per_100_renters = ranking_data$units_per_100_renters,
+  pct_rent_burdened = housing_tracts$pct_rent_burdened,
+  median_gross_rent = housing_tracts$median_gross_rentE,
+  median_renter_income = housing_tracts$median_renter_incomeE
+)
+
+summary_stats <- t(sapply(summary_measures, function(x) {
+  c(
+    n = sum(!is.na(x)),
+    mean = mean(x, na.rm = TRUE),
+    median = median(x, na.rm = TRUE),
+    min = min(x, na.rm = TRUE),
+    max = max(x, na.rm = TRUE)
+  )
+}))
+
+summary_table <- data.frame(
+  Measure = c(
+    "Reported low-income units",
+    "Units per 100 renter households",
+    "Rent-burdened renters (%)",
+    "Median gross rent ($)",
+    "Median renter household income ($)"
+  ),
+  round(summary_stats, 1)
+)
+
+knitr::kable(
+  summary_table,
+  col.names = c("Measure", "Tracts", "Mean", "Median", "Min", "Max"),
+  row.names = FALSE,
+  caption = "Summary statistics for the census tracts in the study"
+)
+
+write.csv(
+  summary_stats,
+  "output/summary_statistics.csv",
+  row.names = TRUE
+)
+```
+
+## Identify Excluded HUD Records and Compare Unit Totals
+
+```{r}
+excluded_records <- hud_ma[!usable, c(
+  "HUD_ID", "PROJECT", "PROJ_CTY", "YR_PIS",
+  "LI_UNITS", "LAT", "LON", "LVL2KX"
+)]
+
+write.csv(
+  excluded_records,
+  "output/records_without_usable_coordinates.csv",
+  row.names = FALSE
+)
+
+knitr::kable(
+  excluded_records[c("PROJECT", "PROJ_CTY", "LI_UNITS")],
+  col.names = c("Property", "City", "Reported low-income units"),
+  row.names = FALSE,
+  caption = "HUD properties excluded because they lacked usable coordinates"
+)
+
+unit_reconciliation <- data.frame(
+  sample = c("Full cohort", "Excluded records", "Matched sample"),
+  records = c(nrow(hud_ma), nrow(excluded_records), nrow(hud_matched)),
+  reported_units = c(
+    sum(as.numeric(hud_ma$LI_UNITS), na.rm = TRUE),
+    sum(as.numeric(excluded_records$LI_UNITS), na.rm = TRUE),
+    sum(hud_matched$low_income_units, na.rm = TRUE)
+  )
+)
+
+write.csv(
+  unit_reconciliation,
+  "output/unit_reconciliation.csv",
+  row.names = FALSE
+)
+
+knitr::kable(
+  unit_reconciliation,
+  col.names = c("Group", "HUD records", "Reported low-income units"),
+  row.names = FALSE,
+  caption = "HUD records and unit counts before and after tract matching"
+)
+```
+
+## Plot Rent Burden and Highlight Priority Tracts
+
+```{r}
+# Mark the tracts meeting both review thresholds.
+plot_data$selected_for_review <-
+  plot_data$GEOID %in% priority_tracts$GEOID
+
+burden_plot <- ggplot(
+  plot_data,
+  aes(x = pct_rent_burdened, y = reported_low_income_units)
+) +
+  geom_vline(
+    xintercept = burden_cutoff,
+    linetype = "dashed", color = "gray50"
+  ) +
+  geom_hline(
+    yintercept = units_cutoff,
+    linetype = "dashed", color = "gray50"
+  ) +
+  geom_point(
+    aes(color = selected_for_review),
+    size = 2.5, alpha = 0.8
+  ) +
+  scale_color_manual(
+    values = c("FALSE" = "gray65", "TRUE" = "steelblue"),
+    breaks = c(FALSE, TRUE),
+    labels = c("Other included tracts", "Selected for review"),
+    name = NULL
+  ) +
+  labs(
+    title = paste(nrow(priority_tracts), "tracts meet both housing review thresholds"),
+    subtitle = sprintf("Dashed lines mark %.1f%% renter cost burden and %g reported units",
+                       burden_cutoff, units_cutoff),
+    x = "Renter households spending at least 30% of income on rent and utilities (%)",
+    y = "Reported low-income units in properties\nreaching Year 30, 2027–2031",
+    caption = paste(
+      "Sources: HUD LIHTC and 2020–2024 ACS.",
+      sprintf("%d tracts shown; %d omitted for missing data.",
+              nrow(plot_data), nrow(housing_tracts) - nrow(plot_data)),
+      "Year 30 identifies properties for agreement review.",
+      sep = "\n"
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "bottom",
+    plot.caption = element_text(hjust = 0, size = 9),
+    plot.margin = margin(10, 15, 10, 15)
+)
+
+burden_plot
+
+ggsave(
+  "figures/fig1_burden_vs_expiring_units.png",
+  plot = burden_plot,
+  width = 11,
+  height = 7,
+  dpi = 300,
+  bg = "white"
+)
+```
+
+## Plot How Tract Rankings Change After Adjusting for Rental Market Size
+
+```{r}
+# Include tracts ranked in the top 10 under either measure.
+rank_plot_data <- subset(
+  ranking_data,
+  rank_total <= 10 | rank_per_100 <= 10
+)
+
+# Shorten the labels and order tracts by rank per 100 renter households.
+rank_plot_data$tract_label <- sub(
+  "; Massachusetts", "", rank_plot_data$NAME
+)
+rank_plot_data$tract_label <- sub(
+  "Census Tract", "Tract", rank_plot_data$tract_label
+)
+rank_plot_data$tract_label <- with(
+  rank_plot_data,
+  reorder(tract_label, -rank_per_100)
+)
+
+rank_plot <- ggplot(rank_plot_data, aes(y = tract_label)) +
+  geom_segment(
+    aes(x = rank_total, xend = rank_per_100, yend = tract_label),
+    color = "gray70",
+    linewidth = 0.8
+  ) +
+  geom_point(
+    aes(x = rank_total, color = "Total units"),
+    size = 3
+  ) +
+  geom_point(
+    aes(x = rank_per_100, color = "Units per 100 renter households"),
+    size = 3
+  ) +
+  scale_color_manual(
+    values = c(
+      "Total units" = "gray45",
+      "Units per 100 renter households" = "steelblue"
+    ),
+    name = NULL
+  ) +
+  scale_x_continuous(
+    breaks = c(1, 5, 10, 15, 20, 25)
+  ) +
+  labs(
+    title = "Accounting for rental-market size\nchanges tract rankings",
+    subtitle = "Top 10 tracts under either measure (rank 1 is highest)",
+    x = "Rank",
+    y = NULL,
+    caption = paste(
+      "Sources: HUD LIHTC and 2020–2024 ACS.",
+      sprintf(
+        "Rankings use %d tracts with known unit counts and positive renter counts.",
+        nrow(ranking_data)
+      ),
+      "Tied values share a rank. Units refer to properties reaching Year 30 in 2027–2031.",
+      sep = "\n"
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "bottom",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.caption = element_text(hjust = 0, size = 9),
+    plot.margin = margin(10, 15, 10, 15)
+  )
+
+rank_plot
+
+ggsave(
+  "figures/fig2_followup_rank_shift.png",
+  plot = rank_plot,
+  width = 12,
+  height = 9,
+  dpi = 600,
+  bg = "white"
+)
+```
+
+## Compare Tract and Unit Counts Across Review Thresholds
+
+```{r}
+# Compare three unit thresholds with two rent-burden thresholds.
+sensitivity <- expand.grid(
+  unit_percentile = c(0.70, 0.75, 0.80),
+  burden_cutoff = c(burden_cutoff, 60)
+)
+
+sensitivity$units_cutoff <- NA_real_
+sensitivity$selected_tracts <- NA_integer_
+sensitivity$reported_units <- NA_real_
+
+for (i in seq_len(nrow(sensitivity))) {
+  cutoff <- quantile(
+    housing_tracts$reported_low_income_units,
+    probs = sensitivity$unit_percentile[i],
+    na.rm = TRUE,
+    names = FALSE
+  )
+  
+  selected <- subset(
+    plot_data,
+    reported_low_income_units >= cutoff &
+      pct_rent_burdened >= sensitivity$burden_cutoff[i]
+  )
+  
+  sensitivity$units_cutoff[i] <- cutoff
+  sensitivity$selected_tracts[i] <- nrow(selected)
+  sensitivity$reported_units[i] <- sum(selected$reported_low_income_units)
+}
+
+sensitivity_table <- data.frame(
+  "Unit percentile" = 100 * sensitivity$unit_percentile,
+  "Rent burden cutoff (%)" = round(sensitivity$burden_cutoff, 1),
+  "Unit cutoff" = sensitivity$units_cutoff,
+  "Tracts selected" = sensitivity$selected_tracts,
+  "Reported units" = sensitivity$reported_units,
+  check.names = FALSE
+)
+
+knitr::kable(
+  sensitivity_table,
+  row.names = FALSE,
+  caption = "How changing the review thresholds affects tract selection"
+)
+
+write.csv(
+  sensitivity,
+  "output/threshold_sensitivity.csv",
+  row.names = FALSE
+)
+```
+
+## Identify Tracts and Properties Selected Under Every Scenario
+
+```{r}
+strict_units_cutoff <- max(sensitivity$units_cutoff)
+
+consistent_tracts <- subset(
+  priority_tracts,
+  reported_low_income_units >= strict_units_cutoff &
+    pct_rent_burdened >= 60
+)
+
+knitr::kable(
+  consistent_tracts[c(
+    "GEOID", "reported_low_income_units", "pct_rent_burdened"
+  )],
+  col.names = c("Tract ID", "Reported low-income units", "Rent burden (%)"),
+  digits = 1,
+  row.names = FALSE,
+  caption = "Census tracts that met the review thresholds in all six scenarios"
+)
+
+write.csv(
+  consistent_tracts,
+  "output/tracts_meeting_all_scenarios.csv",
+  row.names = FALSE
+)
+
+consistent_properties <- subset(
+  hud_matched,
+  GEOID %in% consistent_tracts$GEOID,
+  select = c(
+    GEOID, HUD_ID, PROJECT, PROJ_ADD,
+    PROJ_CTY, YR_PIS, low_income_units
+  )
+)
+
+consistent_properties <- consistent_properties[
+  order(consistent_properties$GEOID, consistent_properties$PROJECT),
+]
+
+write.csv(
+  consistent_properties,
+  "output/properties_meeting_all_scenarios.csv",
+  row.names = FALSE
+)
+
+knitr::kable(
+  consistent_properties[c("GEOID", "PROJECT", "PROJ_CTY", "low_income_units")],
+  col.names = c("Tract ID", "Property", "City", "Low-income units"),
+  row.names = FALSE,
+  caption = "HUD properties in tracts selected under all six scenarios"
+)
+```
+
+## Cross-Check HUD Properties with the CEDAC Inventory
+
+```{r}
+cedac_crosscheck <- data.frame(
+  HUD_ID = c("MAB20000900", "MAB19970065", "MAB19990035"),
+  Property = c("Mission Park", "Leyden Woods", "Coes Pond Village"),
+  LIHTC_Year_30 = c(2030, 2027, 2029),
+  Section_8_End_Date = c("2025-03-31", "2035-10-06", "Not listed"),
+  PDF_Page = c(7, 16, 33)
+)
+
+write.csv(cedac_crosscheck, "data/cedac_crosscheck.csv", row.names = FALSE)
+
+knitr::kable(
+  cedac_crosscheck[c("Property", "LIHTC_Year_30", "Section_8_End_Date")],
+  col.names = c("Property", "LIHTC Year 30", "Listed Section 8 end date"),
+  row.names = FALSE
+)
+
+
+```
+
+The listed dates come from the February 2025 inventory. A past date is a reason to check for renewal. “Not listed” means the cross-check found no date for that property. [CEDAC Expiring Use Inventory](https://cedac.org/wp-content/uploads/2025/03/ExpiringUseInventoryFeb2025.pdf)
