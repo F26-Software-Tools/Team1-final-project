@@ -91,7 +91,7 @@ As shown in Table 2, we tested six combinations of unit count and renter cost bu
 
 *Unit counts are totals for each tract across the HUD properties listed.*
 
-The 13 tracts in Table 3 qualified under all six scenarios account for ~84% of the 4,359 reported low income units on our original candidate list. Starting with these tracts would let housing staff focus on a smaller list since they satisfy the most restrictive criteria, which may indicate a more drastic situation. While also still reviewing affordability agreements for properties that account for most of the units originally flagged.
+The 13 tracts in Table 3 met the review thresholds in all six scenarios and account for about 84% of the 4,359 reported low-income units on our original candidate list. Starting with these tracts would let housing staff focus on a smaller list since they satisfy the most restrictive criteria, which may indicate a more drastic situation. While also still reviewing affordability agreements for properties that account for most of the units originally flagged.
 
 **Table 4. CEDAC cross-check for four selected properties**
 | Property | LIHTC Year 30 | Listed Section 8 end date |
