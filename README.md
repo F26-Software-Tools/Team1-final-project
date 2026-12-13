@@ -26,7 +26,6 @@ The table above summarizes the three main measures used in the analysis. Rent bu
 The use of the February 2025 Expiring Use Inventory from the Community Economic Development Assistance Corporation (CEDAC) was to compare listed Section 8 housing contracts with the calculated LIHTC Year 30 milestone for selected properties. This lets us observe how varying the dates may be for some of these agreements. The Expiring Use Inventory is useful for housing staff to identify and verify agreements or renewals that may be coming up. The inventory reflects the dates available at the time but CEDAC notes that there can be delays in the reporting renewals.
 
 ## 3. Data Analytics
-
 One of the main goals was to identify Massachusetts census tracts where many low-income apartments are in properties approaching Year 30 and where renters already face high housing costs. Figure 1 shows where those two conditions overlap across the 112 tracts in our analysis.
 
 ![Scatterplot of renter cost burden and reported low-income units by census tract, with 18 tracts highlighted for review](images/fig1_burden_vs_expiring_units.png)
@@ -109,7 +108,6 @@ The 13 tracts that qualified under all six scenarios account for ~84% of the 4,3
 After identifying potential tract candidates for review, we compared the LIHTC Year 30 milestone for four properties with the Section 8 contract end dates listed in CEDAC’s February 2025 inventory. The CEDAC cross-check highlights why housing staff need to review affordability agreements and rental assistance contracts separately. A past date is a reason to check for renewal. “Not listed” means the cross-check found no date for that property. Mission Park reaches Year 30 in 2030 but its listed Section 8 end date is March 31, 2025. Leyden Woods reaches Year 30 in 2027 but its listed Section 8 end date is October 6, 2035. Symphony Plaza West reaches year 30 in 2031 but its listed Section 8 end date is December 31, 2027. While there is no listed Section 8 end date for Coes Pond Village. These examples highlight how housing staff need to validate both the LIHTC affordability agreement and the status of any rental assistance contract for each property.
 
 ## 4. Conclusion
-
 This study set out to find where Massachusetts' next wave of aging tax-credit housing meets neighborhoods where renters are already under strain. We selected the 136 properties in HUD's LIHTC database that were placed in service between 1997 and 2001, the cohort that reaches its 30th year between 2027 and 2031. We located 129 of them in 2020 census tracts using their coordinates and added up their reported low-income apartments by tract. We then merged those totals with 2020–2024 American Community Survey estimates of renter cost burden. A tract met both review thresholds if its renter cost-burden rate was at or above the statewide median (51.5%) and it had at least 115 reported low-income apartments in properties approaching Year 30. The unit cutoff was the 75th percentile among the tracts in the study. We then tested whether the list changes when apartments are measured per 100 renter households, and checked the flagged properties against CEDAC's inventory of expiring Section 8 contracts.
 
 The answer to the research question is concentrated and specific. 18 census tracts combine many apartments reaching Year 30 with high renter cost burden. Together, these 18 tracts accounted for 4,359 low-income apartments, or about 41.3% of all reported low income apartments in the matched tracts. Some of the largest are around Mission Park in Boston (620 apartments, 66% of renters burdened), Chestnut Park in Springfield (412, 63.5%), and River Place Towers in Lowell (362, 61%). Overall, the neighborhoods around this cohort are already more strained than the typical Massachusetts tract: a median of 55.5% of renters are cost-burdened, against 51.5% statewide. Across all 112 tracts with both measures available, however, the size of a tract's expiring stock tells us almost nothing about how strained its renters are (r = 0.06). Identifying the overlap therefore requires both measures.
@@ -120,9 +118,7 @@ These findings have limits. Reaching Year 30 marks a date to check a property's 
 
 Future work could replace the 30-year milestone with the actual end dates recorded in each property's affordability agreement, follow rents at properties that have already passed Year 30, and extend the same approach to the 2002–2006 cohort that follows.
 
-
 ## 5. Policy Recommendation
-
 **The Decision:** Facing limited administrative capacity, EOHLC staff must determine which tax-credit developments to prioritize for compliance and affordability checks entering 2027.
 
 **Policy Recommendation:** We recommend organizing property evaluations into three distinct analytical tiers based on dataset findings:
@@ -137,9 +133,34 @@ Future work could replace the 30-year milestone with the actual end dates record
 
 **Benefits and risks.** The benefits are lower cost per unit kept affordable than building new, and protection for the most stretched neighborhoods. The risks are spending effort on properties that already have longer agreements.
 
-## 6. Version Control
+## 6. Repository Guide and How to Rerun
 
-## 7. Repository Guide and How to Rerun
+## 6. Repository Guide and How to Rerun
+
+| Location | Contents |
+| --- | --- |
+| `README.md` | Final written report, figures, and key results |
+| `code/CourseProject.qmd` | Quarto document containing the R analysis |
+| `data/` | HUD property data and saved ACS and merged tract datasets |
+| `images/` | Figures embedded in this report |
+| `output/` | Results tables exported as CSV files when the analysis is run |
+
+### Rerun the analysis
+
+1. Clone or download this repository. Open `ADEC7900 Course Project.Rproj` in RStudio.
+2. Make sure R, Quarto, and a LaTeX distribution such as TinyTeX are available for PDF rendering. Install the required R packages from the RStudio Console if needed.
+
+   ```r
+   install.packages(c("ggplot2", "tidycensus", "sf", "tigris", "rmarkdown", "knitr"))
+   ```
+
+3. If you do not already have a Census API key configured in R, [request a free key](https://api.census.gov/data/key_signup.html). Run the command below in your local RStudio Console using your own key, then restart R. Keep the key in your local R configuration and out of GitHub.
+
+   ```r
+   tidycensus::census_api_key("YOUR_CENSUS_API_KEY", install = TRUE)
+   ```
+
+4. With an internet connection, open `code/CourseProject.qmd` in RStudio and click **Render**. The document reads the included HUD file, downloads ACS estimates and Census tract boundaries, and generates the PDF, figures, and CSV results. The root `_quarto.yml` sets the working directory, so the file paths work as written.
 
 ## Video
 
