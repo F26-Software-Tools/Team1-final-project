@@ -134,9 +134,6 @@ Future work could replace the 30-year milestone with the actual end dates record
 **Benefits and risks.** The benefits are lower cost per unit kept affordable than building new, and protection for the most stretched neighborhoods. The risks are spending effort on properties that already have longer agreements.
 
 ## 6. Repository Guide and How to Rerun
-
-## 6. Repository Guide and How to Rerun
-
 | Location | Contents |
 | --- | --- |
 | `README.md` | Final written report, figures, and key results |
