@@ -8,7 +8,6 @@ The decision climate is shaped by a fixed calendar. Under the federal program, t
 
 The stakes extend well beyond the agency. When a property passes Year 30 without a longer agreement or a preservation deal in place, its owner may raise rents toward market levels. The tenants affected are low-income by definition, and in these neighborhoods they are already stretched, so rent increases can mean displacement. The community also loses homes that are typically cheaper to preserve than to replace. One study of tax-credit properties found that new construction cost 25 to 45 percent more per unit over a 50-year lifecycle than acquiring and rehabilitating existing housing ([National Housing Conference](https://nhc.org/tight-budget-think-preservation/)). For EOHLC, checking affordability agreements early costs little next to discovering an expiration after rents have already reset. Knowing where large numbers of low-income apartments are approaching Year 30  and where renters already face high housing costs overlap tells staff where to look first.
 
-
 ## 2. Data Summary
 For this project, we combined two datasets to study affordable rental housing in Massachusetts. Our first source is the U.S. Department of Housing and Urban Development (HUD) which provides the property location, the year each property was placed in service, and the number of low income apartments it reports under the Low Income Housing Tax Credit (LIHTC) program. The usage of properties placed in service from 1997-2001 was chosen because they reach their 30th year between 2027-2031. That is an important milestone to help with identifying properties whose affordability agreements may need additional review. For this project, there are a total of 10,869 reported low income apartments in Massachusetts.
 
@@ -28,11 +27,86 @@ The use of the February 2025 Expiring Use Inventory from the Community Economic 
 
 ## 3. Data Analytics
 
-Figure 1 compares the 112 Massachusetts census tracts. Each dot represents one tract. Moving to the right on the x-axis means a larger share of renters who spend at least 30% of their income on rent and utilities. While moving up along the y-axis means that the tract has more low income apartments in properties reaching 30 years between 2027-2031. The dashed line is the threshold for tracts who should be reviewed. There are 18 blue dots where at least 52.5% of renters are experiencing cost burden and at least 115 low income apartments are in properties approaching year 30. Across these tracts we found that there is very little relationship between the two measures (r = 0.05). Tracts with more apartments reaching 30 years do not have a significant relationship with a higher share of renters experiencing cost burden.
+One of the main goals was to identify Massachusetts census tracts where many low-income apartments are in properties approaching Year 30 and where renters already face high housing costs. Figure 1 shows where those two conditions overlap across the 112 tracts in our analysis.
 
-To identify where both conditions overlap more, we looked at tracts with at least 118 low income apartments in properties approaching 30 years and a renter cost burden rate of at least 51.5%. The first cutoff identifies the top quarter of tracts in our study by apartment count. The second is the median rent burden rate. 16 tracts met both conditions, which represents 3,919 low income apartments or about 37% of the reported apartments in the matched tracts.
+![Scatterplot of renter cost burden and reported low-income units by census tract, with 18 tracts highlighted for review](images/fig1_burden_vs_expiring_units.png)
 
-The tract containing Mission Park … 
+*Figure 1. Renter cost burden and reported low-income units in properties reaching Year 30, 2027–2031.*
+
+Figure 1 compares 112 Massachusetts census tracts. Each dot represents one tract. Moving to the right on the x-axis means a larger share of renters who spend at least 30% of their income on rent and utilities. While moving up along the y-axis means that the tract has more low income apartments in properties reaching 30 years between 2027-2031. 
+
+We decided to use review thresholds to identify tracts who should be reviewed and to assist housing staff in deciding where to look first. The two dashed lines mark those cutoffs. The apartment count cutoff identifies the top quarter in our study which is used to focus on tracts with relatively large numbers of apartments in properties approaching Year 30. The renter cost cutoff is the median burden rate across the Massachusetts census tracts which comes out to ~52%. The statewide median provides a benchmark for identifying tracts where cost burden is at least as common as in the typical Massachusetts tract. 
+
+The 18 blue dots represent census tracts that met both review thresholds. Where at or above the statewide tract median (51.5%) of renters are experiencing cost burden and at least 115 low income apartments are in properties approaching year 30. Together, these tracts account for 4,359 apartments, or ~41% of all reported low-income apartments in the matched tracts.
+
+Across the 112 tracts in figure 1, using Pearson’s correlation coefficient to measure whether tracts with more reported low income apartments in properties approaching Year 30 also tended to have higher rates of renter cost burden. Pearson’s method was chosen because both measures are numerical and to observe if both measures increase together in a linear pattern. The correlation was r=0.06, close to zero. So in reality, there was little relationship between the two measures and tracts with more apartments approaching Year 30 did not consistently have a significant relationship with higher renter cost burden.
+
+The Boston census tract containing Mission Park had the highest reported low income unit count in the study, with 620 low income apartments at the property. Across that tract, an estimated 66% of renter households with measurable housing costs spent at least 30% of their income on rent and utilities. The tract met both review thresholds, making Mission Park a candidate for reviewing its affordability agreement as the property approaches Year 30 in 2030.
+
+![Chart comparing census tract rankings by total reported low-income units and by units per 100 renter households](images/fig2_followup_rank_shift.png)
+
+*Figure 2. How tract rankings change when low-income units are measured per 100 renter households.*
+
+Figure 2 shows how tract rankings change when we account for the different number of renter households in each tract. The gray dots represent each tract’s rank by total reported low income apartments in properties approaching Year 30. While the blue dots rank tracts by the number of low income apartments in properties approaching Year 30 per 100 renter households. This makes comparisons of tracts with different sized rental markets more evenly weighted. The figure includes tracts that ranked in the top 10 under either measure. 
+
+Across all 112 tracts, the two rankings were strongly correlated, with a Spearman rank correlation of =0.89. We used Spearman because we wanted to observe how much the order of tracts changed when we accounted for the size of each rental market. Comparing each tract’s position in the two rankings. Because a value of 1 would mean that the rankings were identical, a value of 0.89 indicates that tracts with higher total unit counts typically also are ranked higher in units per 100 households. 
+
+The tract containing Leyden Woods in Greenfield (Tract 410, Franklin County) moved considerably from 22nd by total units to 2nd per 100 renter households. It has 164 reported apartments which amounts to ~49 per 100 renter households in that tract. The tract containing Mission Park in Boston (Tract 810.01, Suffolk County) also moved from 1st to 11th. Mission Park had the greatest number of reported apartments in the study but Leyden Woods accounted for a much larger share of its tract’s rental market.
+
+The two rankings help  housing staff  decide where to prioritize review. Ranking by total count highlights the largest number of low-income apartments in properties approaching Year 30. This is beneficial for housing staff to review affordability agreements that would cover the most units.
+While ranking units per 100 renter households shows how large that count is compared to the tract’s rental market since a property with fewer apartments can potentially still be important to a tract with a small rental market. Housing staff should consider using both rankings with renter cost burden to identify the tracts where maintaining the affordability agreement is most impactful.
+
+The rankings show where the apartments are concentrated while the review cutoffs determine which tracts are strong candidates for review. To have effective review thresholds, you need to balance the cutoffs. Having a higher cutoff gives housing staff a smaller list to work through since it highlights the most drastic of tracts, while a lower cutoff includes more tracts that may still warrant review. We chose these cutoffs in our analysis, but when we compare different review threshold combinations. We can observe which tracts consistently qualify when criteria are more and less restrictive. 
+
+**Table 9. How changing the review thresholds affects tract selection**
+
+| Unit percentile | Rent burden cutoff (%) | Unit cutoff | Tracts selected | Reported units |
+| ---: | ---: | ---: | ---: | ---: |
+| 70 | 51.5 | 98.7 | 22 | 4,779 |
+| 75 | 51.5 | 115.0 | 18 | 4,359 |
+| 80 | 51.5 | 148.6 | 14 | 3,874 |
+| 70 | 60.0 | 98.7 | 18 | 4,205 |
+| 75 | 60.0 | 115.0 | 15 | 3,898 |
+| 80 | 60.0 | 148.6 | 13 | 3,658 |
+
+R was used to apply six combinations of review cutoffs to the same tract data and compare the results in one table. The main challenge is determining what combination of review thresholds give housing staff a manageable tract reviewing list. So testing different combinations highlights how the list changes under more and less restrictive conditions.
+
+As shown in table 9, we tested six combinations of unit count and renter cost burden cutoffs to observe how much the tract candidates change. The least restrictive combination used 70th percentile for unit counts and the statewide tract median for renter cost burden. It identified 22 tracts with 4,779 reported low income units. In comparison, our original thresholds identified 18 tracts with 4,359 units. The strictest combination used 80th percentile for low income unit counts and a renter cost burden rate of at least 60%. It identified 13 tracts with 3,658 reported units. Those 13  tracts met the criteria in all six scenarios which make them a realistic starting point for housing staff reviewing affordability agreements.
+
+**Table 10. Census tracts that met the review thresholds in all six scenarios**
+
+| Tract ID | HUD properties | Reported low-income units | Rent burden (%) |
+| --- | --- | ---: | ---: |
+| 25025081001 | Mission Park LP | 620 | 66.0 |
+| 25025080401 | Beryl Gardens Apts; Grant Manor; Mandela Homes LP; Orchard Park Off Site Phase I; Ruggles Assisted Living | 468 | 63.0 |
+| 25013801101 | Chestnut Park Apts | 412 | 63.5 |
+| 25017310102 | River Place Towers | 362 | 61.0 |
+| 25025081302 | Academy Homes I; Wardman Apts | 238 | 67.3 |
+| 25027731002 | Coes Pond Village | 227 | 61.2 |
+| 25021400900 | Village at Brookline | 217 | 61.7 |
+| 25013801902 | Maple Commons (Springfield); Maple Properties | 202 | 65.0 |
+| 25003921300 | Mohawk Forest | 190 | 67.7 |
+| 25027707100 | Olde English Village | 190 | 68.7 |
+| 25025010500 | Symphony Plaza East | 188 | 72.1 |
+| 25009206900 | Leisure Tower | 180 | 60.2 |
+| 25011041000 | Leyden Woods | 164 | 60.3 |
+
+*Unit counts are totals for each tract across the HUD properties listed.*
+
+The 13 tracts that qualified under all six scenarios account for ~84% of the 4,359 reported low income units on our original candidate list. Starting with these tracts would let housing staff focus on a smaller list since they satisfy the most restrictive criteria, which may indicate a more drastic situation. While also still reviewing affordability agreements for properties that account for most of the units originally flagged.
+
+**CEDAC cross-check for four selected properties**
+
+| Property | LIHTC Year 30 | Listed Section 8 end date |
+| --- | ---: | --- |
+| Mission Park | 2030 | March 31, 2025 |
+| Leyden Woods | 2027 | October 6, 2035 |
+| Symphony Plaza West | 2031 | December 31, 2027 |
+| Coes Pond Village | 2029 | Not listed |
+
+*Source: [CEDAC February 2025 Expiring Use Inventory](https://cedac.org/wp-content/uploads/2025/03/ExpiringUseInventoryFeb2025.pdf).*
+
+After identifying potential tract candidates for review, we compared the LIHTC Year 30 milestone for four properties with the Section 8 contract end dates listed in CEDAC’s February 2025 inventory. The CEDAC cross-check highlights why housing staff need to review affordability agreements and rental assistance contracts separately. A past date is a reason to check for renewal. “Not listed” means the cross-check found no date for that property. Mission Park reaches Year 30 in 2030 but its listed Section 8 end date is March 31, 2025. Leyden Woods reaches Year 30 in 2027 but its listed Section 8 end date is October 6, 2035. Symphony Plaza West reaches year 30 in 2031 but its listed Section 8 end date is December 31, 2027. While there is no listed Section 8 end date for Coes Pond Village. These examples highlight how housing staff need to validate both the LIHTC affordability agreement and the status of any rental assistance contract for each property.
 
 ## 4. Conclusion
 
