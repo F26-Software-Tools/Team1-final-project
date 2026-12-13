@@ -16,6 +16,7 @@ Our second source was the 2020-2024 American Community Survey (ACS) because it p
 We combined the datasets by using each property’s coordinates to identify its census tract. An initial issue was that out of the 136 HUD records, only 129 records had usable coordinates. These records covered 113 census tracts. For each tract we added up the reported low income apartments and then matched the tract to its ACS data. One of the tracts had no reported unit count so it couldn’t be used. The remaining 112 tracts were used to compare the number of low income apartments with the share of renters experiencing cost burden.
 
 **Table 1. Summary statistics for the census tracts in the study**
+
 | Measure | Tracts | Mean | Median | Min | Max |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Reported low-income units | 112 | 94.3 | 51.0 | 6.0 | 620.0 |
@@ -59,6 +60,7 @@ While ranking units per 100 renter households shows how large that count is comp
 The rankings show where the apartments are concentrated while the review cutoffs determine which tracts are strong candidates for review. To have effective review thresholds, you need to balance the cutoffs. Having a higher cutoff gives housing staff a smaller list to work through since it highlights the most drastic of tracts, while a lower cutoff includes more tracts that may still warrant review. We chose these cutoffs in our analysis, but when we compare different review threshold combinations. We can observe which tracts consistently qualify when criteria are more and less restrictive. 
 
 **Table 2. How changing the review thresholds affects tract selection**
+
 | Unit percentile | Rent burden cutoff (%) | Unit cutoff | Tracts selected | Reported units |
 | ---: | ---: | ---: | ---: | ---: |
 | 70 | 51.5 | 98.7 | 22 | 4,779 |
@@ -73,6 +75,7 @@ R was used to apply six combinations of review cutoffs to the same tract data an
 As shown in Table 2, we tested six combinations of unit count and renter cost burden cutoffs to observe how much the tract candidates change. The least restrictive combination used 70th percentile for unit counts and the statewide tract median for renter cost burden. It identified 22 tracts with 4,779 reported low income units. In comparison, our original thresholds identified 18 tracts with 4,359 units. The strictest combination used 80th percentile for low income unit counts and a renter cost burden rate of at least 60%. It identified 13 tracts with 3,658 reported units. Those 13  tracts met the criteria in all six scenarios which make them a realistic starting point for housing staff reviewing affordability agreements.
 
 **Table 3. Census tracts that met the review thresholds in all six scenarios**
+
 | Tract ID | HUD properties | Reported low-income units | Rent burden (%) |
 | --- | --- | ---: | ---: |
 | 25025081001 | Mission Park LP | 620 | 66.0 |
@@ -94,6 +97,7 @@ As shown in Table 2, we tested six combinations of unit count and renter cost bu
 The 13 tracts in Table 3 met the review thresholds in all six scenarios and account for about 84% of the 4,359 reported low-income units on our original candidate list. Starting with these tracts would let housing staff focus on a smaller list since they satisfy the most restrictive criteria, which may indicate a more drastic situation. While also still reviewing affordability agreements for properties that account for most of the units originally flagged.
 
 **Table 4. CEDAC cross-check for four selected properties**
+
 | Property | LIHTC Year 30 | Listed Section 8 end date |
 | --- | ---: | --- |
 | Mission Park | 2030 | March 31, 2025 |
@@ -132,6 +136,7 @@ Future work could replace the 30-year milestone with the actual end dates record
 **Benefits and risks.** The benefits are lower cost per unit kept affordable than building new, and protection for the most stretched neighborhoods. The risks are spending effort on properties that already have longer agreements.
 
 ## 6. Repository Guide and How to Rerun
+
 | Location | Contents |
 | --- | --- |
 | `README.md` | Final written report, figures, and key results |
