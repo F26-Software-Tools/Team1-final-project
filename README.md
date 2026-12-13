@@ -16,6 +16,16 @@ Our second source was the 2020-2024 American Community Survey (ACS) because it p
 
 We combined the datasets by using each property’s coordinates to identify its census tract. An initial issue was that out of the 136 HUD records, only 129 records had usable coordinates. These records covered 113 census tracts. For each tract we added up the reported low income apartments and then matched the tract to its ACS data. One of the tracts had no reported unit count so it couldn’t be used. The remaining 112 tracts were used to compare the number of low income apartments with the share of renters experiencing cost burden.
 
+| Measure | Tracts | Mean | Median | Min | Max |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Reported low-income units | 112 | 94.3 | 51.0 | 6.0 | 620.0 |
+| Units per 100 renter households | 112 | 10.4 | 6.2 | 0.9 | 76.0 |
+| Rent-burdened renters (%) | 113 | 55.4 | 55.5 | 20.9 | 84.5 |
+
+The table above summarizes the three main measures used in the analysis. Rent burden estimates were available for all 113 matched tracts, while there was one missing tract from the reported unit count which resulted in the 112 tracts for the two unit measures.
+
+The use of the February 2025 Expiring Use Inventory from the Community Economic Development Assistance Corporation (CEDAC) was to compare listed Section 8 housing contracts with the calculated LIHTC Year 30 milestone for selected properties. This lets us observe how varying the dates may be for some of these agreements. The Expiring Use Inventory is useful for housing staff to identify and verify agreements or renewals that may be coming up. The inventory reflects the dates available at the time but CEDAC notes that there can be delays in the reporting renewals.
+
 ## 3. Data Analytics
 
 Figure 1 compares the 112 Massachusetts census tracts. Each dot represents one tract. Moving to the right on the x-axis means a larger share of renters who spend at least 30% of their income on rent and utilities. While moving up along the y-axis means that the tract has more low income apartments in properties reaching 30 years between 2027-2031. The dashed line is the threshold for tracts who should be reviewed. There are 18 blue dots where at least 52.5% of renters are experiencing cost burden and at least 115 low income apartments are in properties approaching year 30. Across these tracts we found that there is very little relationship between the two measures (r = 0.05). Tracts with more apartments reaching 30 years do not have a significant relationship with a higher share of renters experiencing cost burden.
