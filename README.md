@@ -15,13 +15,14 @@ Our second source was the 2020-2024 American Community Survey (ACS) because it p
 
 We combined the datasets by using each property’s coordinates to identify its census tract. An initial issue was that out of the 136 HUD records, only 129 records had usable coordinates. These records covered 113 census tracts. For each tract we added up the reported low income apartments and then matched the tract to its ACS data. One of the tracts had no reported unit count so it couldn’t be used. The remaining 112 tracts were used to compare the number of low income apartments with the share of renters experiencing cost burden.
 
+**Table 1. Summary statistics for the census tracts in the study**
 | Measure | Tracts | Mean | Median | Min | Max |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Reported low-income units | 112 | 94.3 | 51.0 | 6.0 | 620.0 |
 | Units per 100 renter households | 112 | 10.4 | 6.2 | 0.9 | 76.0 |
 | Rent-burdened renters (%) | 113 | 55.4 | 55.5 | 20.9 | 84.5 |
 
-The table above summarizes the three main measures used in the analysis. Rent burden estimates were available for all 113 matched tracts, while there was one missing tract from the reported unit count which resulted in the 112 tracts for the two unit measures.
+Table 1 summarizes the three main measures used in the analysis. Rent burden estimates were available for all 113 matched tracts, while there was one missing tract from the reported unit count which resulted in the 112 tracts for the two unit measures.
 
 The use of the February 2025 Expiring Use Inventory from the Community Economic Development Assistance Corporation (CEDAC) was to compare listed Section 8 housing contracts with the calculated LIHTC Year 30 milestone for selected properties. This lets us observe how varying the dates may be for some of these agreements. The Expiring Use Inventory is useful for housing staff to identify and verify agreements or renewals that may be coming up. The inventory reflects the dates available at the time but CEDAC notes that there can be delays in the reporting renewals.
 
@@ -57,8 +58,7 @@ While ranking units per 100 renter households shows how large that count is comp
 
 The rankings show where the apartments are concentrated while the review cutoffs determine which tracts are strong candidates for review. To have effective review thresholds, you need to balance the cutoffs. Having a higher cutoff gives housing staff a smaller list to work through since it highlights the most drastic of tracts, while a lower cutoff includes more tracts that may still warrant review. We chose these cutoffs in our analysis, but when we compare different review threshold combinations. We can observe which tracts consistently qualify when criteria are more and less restrictive. 
 
-**Table 9. How changing the review thresholds affects tract selection**
-
+**Table 2. How changing the review thresholds affects tract selection**
 | Unit percentile | Rent burden cutoff (%) | Unit cutoff | Tracts selected | Reported units |
 | ---: | ---: | ---: | ---: | ---: |
 | 70 | 51.5 | 98.7 | 22 | 4,779 |
@@ -70,10 +70,9 @@ The rankings show where the apartments are concentrated while the review cutoffs
 
 R was used to apply six combinations of review cutoffs to the same tract data and compare the results in one table. The main challenge is determining what combination of review thresholds give housing staff a manageable tract reviewing list. So testing different combinations highlights how the list changes under more and less restrictive conditions.
 
-As shown in table 9, we tested six combinations of unit count and renter cost burden cutoffs to observe how much the tract candidates change. The least restrictive combination used 70th percentile for unit counts and the statewide tract median for renter cost burden. It identified 22 tracts with 4,779 reported low income units. In comparison, our original thresholds identified 18 tracts with 4,359 units. The strictest combination used 80th percentile for low income unit counts and a renter cost burden rate of at least 60%. It identified 13 tracts with 3,658 reported units. Those 13  tracts met the criteria in all six scenarios which make them a realistic starting point for housing staff reviewing affordability agreements.
+As shown in Table 2, we tested six combinations of unit count and renter cost burden cutoffs to observe how much the tract candidates change. The least restrictive combination used 70th percentile for unit counts and the statewide tract median for renter cost burden. It identified 22 tracts with 4,779 reported low income units. In comparison, our original thresholds identified 18 tracts with 4,359 units. The strictest combination used 80th percentile for low income unit counts and a renter cost burden rate of at least 60%. It identified 13 tracts with 3,658 reported units. Those 13  tracts met the criteria in all six scenarios which make them a realistic starting point for housing staff reviewing affordability agreements.
 
-**Table 10. Census tracts that met the review thresholds in all six scenarios**
-
+**Table 3. Census tracts that met the review thresholds in all six scenarios**
 | Tract ID | HUD properties | Reported low-income units | Rent burden (%) |
 | --- | --- | ---: | ---: |
 | 25025081001 | Mission Park LP | 620 | 66.0 |
@@ -92,10 +91,9 @@ As shown in table 9, we tested six combinations of unit count and renter cost bu
 
 *Unit counts are totals for each tract across the HUD properties listed.*
 
-The 13 tracts that qualified under all six scenarios account for ~84% of the 4,359 reported low income units on our original candidate list. Starting with these tracts would let housing staff focus on a smaller list since they satisfy the most restrictive criteria, which may indicate a more drastic situation. While also still reviewing affordability agreements for properties that account for most of the units originally flagged.
+The 13 tracts in Table 3 qualified under all six scenarios account for ~84% of the 4,359 reported low income units on our original candidate list. Starting with these tracts would let housing staff focus on a smaller list since they satisfy the most restrictive criteria, which may indicate a more drastic situation. While also still reviewing affordability agreements for properties that account for most of the units originally flagged.
 
-**CEDAC cross-check for four selected properties**
-
+**Table 4. CEDAC cross-check for four selected properties**
 | Property | LIHTC Year 30 | Listed Section 8 end date |
 | --- | ---: | --- |
 | Mission Park | 2030 | March 31, 2025 |
@@ -105,7 +103,7 @@ The 13 tracts that qualified under all six scenarios account for ~84% of the 4,3
 
 *Source: [CEDAC February 2025 Expiring Use Inventory](https://cedac.org/wp-content/uploads/2025/03/ExpiringUseInventoryFeb2025.pdf).*
 
-After identifying potential tract candidates for review, we compared the LIHTC Year 30 milestone for four properties with the Section 8 contract end dates listed in CEDAC’s February 2025 inventory. The CEDAC cross-check highlights why housing staff need to review affordability agreements and rental assistance contracts separately. A past date is a reason to check for renewal. “Not listed” means the cross-check found no date for that property. Mission Park reaches Year 30 in 2030 but its listed Section 8 end date is March 31, 2025. Leyden Woods reaches Year 30 in 2027 but its listed Section 8 end date is October 6, 2035. Symphony Plaza West reaches year 30 in 2031 but its listed Section 8 end date is December 31, 2027. While there is no listed Section 8 end date for Coes Pond Village. These examples highlight how housing staff need to validate both the LIHTC affordability agreement and the status of any rental assistance contract for each property.
+After identifying potential tract candidates for review, we compared the LIHTC Year 30 milestone for four properties with the Section 8 contract end dates listed in CEDAC’s February 2025 inventory. Table 4 highlights why housing staff need to review affordability agreements and rental assistance contracts separately. A past date is a reason to check for renewal. “Not listed” means the cross-check found no date for that property. Mission Park reaches Year 30 in 2030 but its listed Section 8 end date is March 31, 2025. Leyden Woods reaches Year 30 in 2027 but its listed Section 8 end date is October 6, 2035. Symphony Plaza West reaches year 30 in 2031 but its listed Section 8 end date is December 31, 2027. While there is no listed Section 8 end date for Coes Pond Village. These examples highlight how housing staff need to validate both the LIHTC affordability agreement and the status of any rental assistance contract for each property.
 
 ## 4. Conclusion
 This study set out to find where Massachusetts' next wave of aging tax-credit housing meets neighborhoods where renters are already under strain. We selected the 136 properties in HUD's LIHTC database that were placed in service between 1997 and 2001, the cohort that reaches its 30th year between 2027 and 2031. We located 129 of them in 2020 census tracts using their coordinates and added up their reported low-income apartments by tract. We then merged those totals with 2020–2024 American Community Survey estimates of renter cost burden. A tract met both review thresholds if its renter cost-burden rate was at or above the statewide median (51.5%) and it had at least 115 reported low-income apartments in properties approaching Year 30. The unit cutoff was the 75th percentile among the tracts in the study. We then tested whether the list changes when apartments are measured per 100 renter households, and checked the flagged properties against CEDAC's inventory of expiring Section 8 contracts.
