@@ -16,7 +16,7 @@ library(tigris)
 
 dir.create("data", showWarnings = FALSE)
 dir.create("output", showWarnings = FALSE)
-dir.create("figures", showWarnings = FALSE)
+dir.create("images", showWarnings = FALSE)
 ```
 
 ## Get ACS Data and Calculate Rent Burden
@@ -430,7 +430,7 @@ summary_table <- data.frame(
 )
 
 knitr::kable(
-  summary_table,
+  head(summary_table, 3),
   col.names = c("Measure", "Tracts", "Mean", "Median", "Min", "Max"),
   row.names = FALSE,
   caption = "Summary statistics for the census tracts in the study"
@@ -440,6 +440,15 @@ write.csv(
   summary_stats,
   "output/summary_statistics.csv",
   row.names = TRUE
+)
+```
+
+```{r}
+knitr::kable(
+  summary_table,
+  col.names = c("Measure", "Tracts", "Mean", "Median", "Min", "Max"),
+  row.names = FALSE,
+  caption = "Summary statistics for the census tracts in the study"
 )
 ```
 
@@ -509,7 +518,7 @@ burden_plot <- ggplot(
   ) +
   geom_point(
     aes(color = selected_for_review),
-    size = 2.5, alpha = 0.8
+    size = 1.5, alpha = 0.8
   ) +
   scale_color_manual(
     values = c("FALSE" = "gray65", "TRUE" = "steelblue"),
@@ -519,18 +528,21 @@ burden_plot <- ggplot(
   ) +
   labs(
     title = paste(nrow(priority_tracts), "tracts meet both housing review thresholds"),
-    subtitle = sprintf("Dashed lines mark %.1f%% renter cost burden and %g reported units",
-                       burden_cutoff, units_cutoff),
-    x = "Renter households spending at least 30% of income on rent and utilities (%)",
-    y = "Reported low-income units in properties\nreaching Year 30, 2027–2031",
+    subtitle = sprintf(
+      "Review thresholds: %.1f%% rent burden and %g units",
+      burden_cutoff, units_cutoff
+    ),
+    x = "Rent-burdened renter households (%)",
+    y = "Low-income units in properties\nreaching Year 30, 2027–2031",
     caption = paste(
-      "Sources: HUD LIHTC and 2020–2024 ACS.",
-      sprintf("%d tracts shown; %d omitted for missing data.",
-              nrow(plot_data), nrow(housing_tracts) - nrow(plot_data)),
+      sprintf(
+        "%d tracts shown; %d omitted for missing data.",
+        nrow(plot_data), nrow(housing_tracts) - nrow(plot_data)
+      ),
       "Year 30 identifies properties for agreement review.",
       sep = "\n"
     )
-  ) +
+) +
   theme_minimal(base_size = 12) +
   theme(
     legend.position = "bottom",
@@ -541,7 +553,7 @@ burden_plot <- ggplot(
 burden_plot
 
 ggsave(
-  "figures/fig1_burden_vs_expiring_units.png",
+  "images/fig1_burden_vs_expiring_units.png",
   plot = burden_plot,
   width = 11,
   height = 7,
@@ -553,6 +565,10 @@ ggsave(
 ## Plot How Tract Rankings Change After Adjusting for Rental Market Size
 
 ```{r}
+#| fig-width: 10
+#| fig-height: 9
+#| out-width: "100%"
+
 # Include tracts ranked in the top 10 under either measure.
 rank_plot_data <- subset(
   ranking_data,
@@ -596,14 +612,13 @@ rank_plot <- ggplot(rank_plot_data, aes(y = tract_label)) +
     breaks = c(1, 5, 10, 15, 20, 25)
   ) +
   labs(
-    title = "Accounting for rental-market size\nchanges tract rankings",
+    title = "Accounting for rental-market size changes tract rankings",
     subtitle = "Top 10 tracts under either measure (rank 1 is highest)",
     x = "Rank",
     y = NULL,
     caption = paste(
-      "Sources: HUD LIHTC and 2020–2024 ACS.",
       sprintf(
-        "Rankings use %d tracts with known unit counts and positive renter counts.",
+        "Rankings use %d tracts with known unit counts and renter counts.",
         nrow(ranking_data)
       ),
       "Tied values share a rank. Units refer to properties reaching Year 30 in 2027–2031.",
@@ -615,14 +630,19 @@ rank_plot <- ggplot(rank_plot_data, aes(y = tract_label)) +
     legend.position = "bottom",
     panel.grid.major.y = element_blank(),
     panel.grid.minor = element_blank(),
-    plot.caption = element_text(hjust = 0, size = 9),
+    plot.caption = element_text(
+      hjust = 0,
+      size = 11,
+      lineheight = 1.15,
+      margin = margin(t = 8)
+    ),
     plot.margin = margin(10, 15, 10, 15)
   )
 
 rank_plot
 
 ggsave(
-  "figures/fig2_followup_rank_shift.png",
+  "images/fig2_followup_rank_shift.png",
   plot = rank_plot,
   width = 12,
   height = 9,
@@ -672,16 +692,18 @@ sensitivity_table <- data.frame(
   check.names = FALSE
 )
 
-knitr::kable(
-  sensitivity_table,
-  row.names = FALSE,
-  caption = "How changing the review thresholds affects tract selection"
-)
-
 write.csv(
   sensitivity,
   "output/threshold_sensitivity.csv",
   row.names = FALSE
+)
+```
+
+```{r}
+knitr::kable(
+  sensitivity_table,
+  row.names = FALSE,
+  caption = "How changing the review thresholds affects tract selection"
 )
 ```
 
@@ -696,22 +718,7 @@ consistent_tracts <- subset(
     pct_rent_burdened >= 60
 )
 
-knitr::kable(
-  consistent_tracts[c(
-    "GEOID", "reported_low_income_units", "pct_rent_burdened"
-  )],
-  col.names = c("Tract ID", "Reported low-income units", "Rent burden (%)"),
-  digits = 1,
-  row.names = FALSE,
-  caption = "Census tracts that met the review thresholds in all six scenarios"
-)
-
-write.csv(
-  consistent_tracts,
-  "output/tracts_meeting_all_scenarios.csv",
-  row.names = FALSE
-)
-
+# Find and sort the HUD properties in the selected tracts.
 consistent_properties <- subset(
   hud_matched,
   GEOID %in% consistent_tracts$GEOID,
@@ -724,6 +731,39 @@ consistent_properties <- subset(
 consistent_properties <- consistent_properties[
   order(consistent_properties$GEOID, consistent_properties$PROJECT),
 ]
+
+# List all property names together when a tract has multiple properties.
+property_names <- aggregate(
+  PROJECT ~ GEOID,
+  data = consistent_properties,
+  FUN = function(x) paste(unique(x), collapse = "; ")
+)
+
+tract_table <- consistent_tracts
+tract_table$Properties <- property_names$PROJECT[
+  match(tract_table$GEOID, property_names$GEOID)
+]
+
+# Wrap long property names in the PDF and use regular alignment in previews.
+pdf_output <- knitr::is_latex_output()
+
+knitr::kable(
+  tract_table[c(
+    "GEOID", "Properties", "reported_low_income_units", "pct_rent_burdened"
+  )],
+  format = if (pdf_output) "latex" else NULL,
+  align = if (pdf_output) c("l", "p{2.8in}", "r", "r") else c("l", "l", "r", "r"),
+  col.names = c("Tract ID", "HUD properties", "Low-income units", "Rent burden (%)"),
+  digits = 1,
+  row.names = FALSE,
+  caption = "Census tracts that met the review thresholds in all six scenarios"
+)
+
+write.csv(
+  consistent_tracts,
+  "output/tracts_meeting_all_scenarios.csv",
+  row.names = FALSE
+)
 
 write.csv(
   consistent_properties,
@@ -743,11 +783,15 @@ knitr::kable(
 
 ```{r}
 cedac_crosscheck <- data.frame(
-  HUD_ID = c("MAB20000900", "MAB19970065", "MAB19990035"),
-  Property = c("Mission Park", "Leyden Woods", "Coes Pond Village"),
-  LIHTC_Year_30 = c(2030, 2027, 2029),
-  Section_8_End_Date = c("2025-03-31", "2035-10-06", "Not listed"),
-  PDF_Page = c(7, 16, 33)
+  HUD_ID = c("MAB20000900", "MAB19970065", "MAB19990035", "MAA20010030"),
+  Property = c(
+    "Mission Park", "Leyden Woods", "Coes Pond Village", "Symphony Plaza West"
+  ),
+  LIHTC_Year_30 = c(2030, 2027, 2029, 2031),
+  Section_8_End_Date = c(
+    "2025-03-31", "2035-10-06", "Not listed", "2027-12-31"
+  ),
+  PDF_Page = c(7, 16, 33, 9)
 )
 
 write.csv(cedac_crosscheck, "data/cedac_crosscheck.csv", row.names = FALSE)
