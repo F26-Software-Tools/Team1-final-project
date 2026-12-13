@@ -39,6 +39,20 @@ Future work could replace the 30-year milestone with the actual end dates record
 
 ## 5. Policy Recommendation
 
+**The Decision:** Facing limited administrative capacity, EOHLC staff must determine which tax-credit developments to prioritize for compliance and affordability checks entering 2027.
+
+**Policy Recommendation:** We recommend organizing property evaluations into three distinct analytical tiers based on dataset findings:
+
+1. Properties subject to overlapping expiration timelines
+2. High-density developments lacking recorded Section 8 dates in CEDAC
+3. Smaller housing markets identified via the relative concentration metric
+
+**First-order effects.** Staff confirm agreement end dates early and preservation talks with owners begin before rents can reset. Tenants in the flagged properties get earlier notice and protection.
+
+**Second-order effects.** Staff time and preservation funding shift away from other priorities. Owners may treat the review list as leverage when negotiating. Preserving these properties may compete with new construction for the expanded credits.
+
+**Benefits and risks.** The benefits are lower cost per unit kept affordable than building new, and protection for the most stretched neighborhoods. The risks are spending effort on properties that already have longer agreements.
+
 ## 6. Version Control
 
 ## 7. Repository Guide and How to Rerun
