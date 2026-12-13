@@ -157,7 +157,9 @@ Future work could replace the 30-year milestone with the actual end dates record
 
 4. With an internet connection, open `code/CourseProject.qmd` in RStudio and click **Render**. The document reads the included HUD file, downloads ACS estimates and Census tract boundaries, and generates the PDF, figures, and CSV results. The root `_quarto.yml` sets the working directory, so the file paths work as written.
 
-## Video
+## 7. Individual Contributions
+- **Tin Vu:** Narrowed the research question to Massachusetts, set up the team repository, and created the Checkpoint 1 branch. Prepared the HUD and Census data, ran the R analysis, and created the figures. Worked with Jason to cross-check selected HUD properties against the CEDAC inventory. Wrote the Data Summary and Data Analytics sections, organized the repository files, and tested the Quarto render from a fresh clone.
+- **Jason Sauer:** Proposed the project topic and developed the initial, broader research question. Coordinated the meeting with the professor, contributed to data research and R analysis, and worked with Tin to cross-check selected HUD properties against the CEDAC inventory. Created the Checkpoint 2 branch, edited the checkpoint report, and submitted it on GitHub. Found sources for the Introduction and wrote the Introduction, Conclusion, and Policy Recommendation sections.
 
 ## AI Assistance Disclosure
 GenAI tools are not a replacement for critical thinking skills and should not interfere with the stated course outcomes. The wholistic outputs of GenAI tools are not submitted as our own work. GenAI was used to organize thoughts and research, expand the creative aspects of given solution, audit for grammatical or programming errors.
