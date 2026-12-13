@@ -26,6 +26,17 @@ The tract containing Mission Park …
 
 ## 4. Conclusion
 
+This study set out to find where Massachusetts' next wave of aging tax-credit housing meets neighborhoods where renters are already under strain. We selected the 136 properties in HUD's LIHTC database that were placed in service between 1997 and 2001, the cohort that reaches its 30th year between 2027 and 2031. We located 129 of them in 2020 census tracts using their coordinates and added up their reported low-income apartments by tract. We then merged those totals with 2020–2024 American Community Survey estimates of renter cost burden. A tract met both review thresholds if its renter cost-burden rate was at or above the statewide median (51.5%) and it had at least 115 reported low-income apartments in properties approaching Year 30. The unit cutoff was the 75th percentile among the tracts in the study. We then tested whether the list changes when apartments are measured per 100 renter households, and checked the flagged properties against CEDAC's inventory of expiring Section 8 contracts.
+
+The answer to the research question is concentrated and specific. 18 census tracts combine many apartments reaching Year 30 with high renter cost burden. Together, these 18 tracts accounted for 4,359 low-income apartments, or about 41.3% of all reported low income apartments in the matched tracts. Some of the largest are around Mission Park in Boston (620 apartments, 66% of renters burdened), Chestnut Park in Springfield (412, 63.5%), and River Place Towers in Lowell (362, 61%). Overall, the neighborhoods around this cohort are already more strained than the typical Massachusetts tract: a median of 55.5% of renters are cost-burdened, against 51.5% statewide. Across all 112 tracts with both measures available, however, the size of a tract's expiring stock tells us almost nothing about how strained its renters are (r=0.06). Identifying the overlap therefore requires both measures.
+
+The two excursions sharpen that picture. Measured per 100 renter households, the ranking is broadly similar to the total-apartment ranking (Spearman =0.89), but smaller markets rise to the top. Greenfield and Gardner move into the top four because their expiring properties make up a large share of their local rental markets. The CEDAC cross check shows that Symphony Plaza West's Section 8 contract is listed to expire at the end of 2027, four years before it reaches LIHTC Year 30 in 2031. This gap gives housing staff a reason to verify the contract’s current status ahead of the Year 30 milestone.
+
+These findings have limits. Reaching Year 30 marks a date to check a property's agreement, not a confirmed loss of affordability, and many Massachusetts properties carry longer commitments. ACS tract estimates have wide margins of error, especially in tracts with fewer renters, such as the Brockton tract whose high per-renter rate rests on an estimated 263 renter households. Seven HUD properties, including the Orchard Park developments, could not be located and are excluded from the tract analysis. The overlap thresholds are reasonable but not unique, and the CEDAC records were transcribed from a published PDF.
+
+Future work could replace the 30-year milestone with the actual end dates recorded in each property's affordability agreement, follow rents at properties that have already passed Year 30, and extend the same approach to the 2002–2006 cohort that follows.
+
+
 ## 5. Policy Recommendation
 
 ## 6. Version Control
